@@ -37,6 +37,10 @@
 - `compose.yaml` - конфигурация Docker Compose.
 - `requirements-train.txt` - зависимости контейнера обучения.
 - `.dockerignore` - исключения для сборки Docker-образа.
+- `api.py` - FastAPI-приложение для получения прогнозов.
+- `Dockerfile.api` - образ контейнера API.
+- `requirements-api.txt` - зависимости API.
+- `request.json` - пример входных данных для прогнозирования.
 
 ## Настройка окружения
 
@@ -193,3 +197,74 @@ docker compose run --rm --no-deps train cat /artifacts/metrics.json
 Лекция 3, части 1 и 2 - Docker, Dockerfile, Docker Compose и volumes.
 
 Семинарские примеры docker2 и docker_api - автоматическое обучение модели, чтение данных из S3 и сохранение артефактов.
+
+## Docker API и Docker Compose
+
+Для получения прогнозов реализовано приложение FastAPI.
+
+API загружает обученный sklearn Pipeline из файла model.pkl при запуске и выполняет предсказания без повторного обучения.
+
+Обучение и API работают в отдельных Docker-контейнерах и используют общий Docker volume model-data.
+
+### Запуск проекта
+
+Для запуска необходимо установить Docker Desktop и настроить подключение к S3 в файле .env.
+
+Из корневой папки проекта выполнить:
+
+```powershell
+docker compose up --build
+```
+
+Сначала запускается контейнер train, который загружает данные, обучает модель и сохраняет артефакты. После его успешного завершения запускается контейнер api.
+
+### Доступные маршруты
+
+- GET /health - проверка состояния API.
+- POST /predict - прогноз стоимости аренды.
+- GET /docs - интерактивная документация Swagger UI.
+
+Документация доступна по адресу:
+
+http://localhost:8000/docs
+
+### Пример запроса
+
+Пример входных данных находится в файле request.json.
+
+Получение прогноза через PowerShell:
+
+```powershell
+Invoke-RestMethod -Uri "http://localhost:8000/predict" -Method Post -ContentType "application/json" -InFile "request.json"
+```
+
+Пример ответа:
+
+```json
+{
+  "predicted_price": 162.57378238341965,
+  "currency": "GBP"
+}
+```
+
+### Проверка контейнеров
+
+```powershell
+docker compose ps -a
+```
+
+После успешного запуска контейнер train имеет статус Exited (0), а контейнер api продолжает работать.
+
+### Остановка проекта
+
+```powershell
+docker compose down
+```
+
+При остановке проекта Docker volume с обученной моделью сохраняется.
+
+### Использованные материалы
+
+Лекция 3, части 1 и 2 - Docker, Docker Compose, volumes и порядок запуска контейнеров.
+
+FastAPI_examples.ipynb и docker_api - создание API, проверка входных данных, загрузка готового Pipeline и получение предсказаний.
