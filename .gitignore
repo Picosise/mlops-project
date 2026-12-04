@@ -231,3 +231,4 @@ mlruns/
 mlartifacts/
 .pytest_cache/
 listings.csv
+metrics.json
