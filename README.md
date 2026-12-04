@@ -32,6 +32,11 @@
 - `.gitignore` - исключения для Git.
 - `README.md` - документация проекта.
 - `02_pipeline.ipynb` - создание, обучение, сохранение и загрузка sklearn Pipeline.
+- `train.py` - автоматическое обучение и оценка модели.
+- `Dockerfile.train` - образ контейнера обучения.
+- `compose.yaml` - конфигурация Docker Compose.
+- `requirements-train.txt` - зависимости контейнера обучения.
+- `.dockerignore` - исключения для сборки Docker-образа.
 
 ## Настройка окружения
 
@@ -137,3 +142,54 @@ python -m pip install -r requirements.txt
 После сохранения и повторной загрузки Pipeline прогнозы на тестовой выборке полностью совпадают. Повторное обучение для получения предсказаний не требуется.
 
 Файл model.pkl создаётся при запуске ноутбука и не хранится в GitHub.
+
+## Docker Batch
+
+Обучение модели перенесено из Jupyter Notebook в отдельный Python-скрипт train.py.
+
+Скрипт автоматически загружает данные из S3, удаляет полные дубликаты, разделяет данные по датам сбора, обучает sklearn Pipeline и рассчитывает метрики качества.
+
+### Запуск
+
+Для работы необходимо установить и запустить Docker Desktop, а также настроить подключение к S3 в файле .env.
+
+Сборка образа:
+
+```powershell
+docker compose build train
+```
+
+Запуск обучения:
+
+```powershell
+docker compose up --build train
+```
+
+После успешного обучения контейнер завершается с кодом 0.
+
+### Артефакты
+
+Результаты сохраняются в Docker volume model-data:
+
+- model.pkl - обученный Pipeline.
+- metrics.json - метрики качества и размеры выборок.
+
+Внутри контейнера файлы находятся в директории /artifacts.
+
+Проверка артефактов:
+
+```powershell
+docker compose run --rm --no-deps train ls -lh /artifacts
+```
+
+Просмотр метрик:
+
+```powershell
+docker compose run --rm --no-deps train cat /artifacts/metrics.json
+```
+
+### Использованные материалы
+
+Лекция 3, части 1 и 2 - Docker, Dockerfile, Docker Compose и volumes.
+
+Семинарские примеры docker2 и docker_api - автоматическое обучение модели, чтение данных из S3 и сохранение артефактов.

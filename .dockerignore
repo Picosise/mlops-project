@@ -1,0 +1,13 @@
+.git
+.env
+.env.*
+.venv
+__pycache__
+.ipynb_checkpoints
+*.ipynb
+*.csv
+*.pkl
+metrics.json
+mlruns
+mlartifacts
+.pytest_cache
