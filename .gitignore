@@ -243,3 +243,6 @@ mlartifacts/
 .pytest_cache/
 __pycache__/
 *.pyc
+
+# Streamlit prediction files
+predictions/
