@@ -232,3 +232,9 @@ mlartifacts/
 .pytest_cache/
 listings.csv
 metrics.json
+
+# MLflow
+mlflow.db
+mlflow.db-*
+mlruns/
+mlartifacts/

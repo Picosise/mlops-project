@@ -6,3 +6,4 @@ python-dotenv
 jupyter
 ipykernel
 matplotlib
+mlflow==3.18.2
