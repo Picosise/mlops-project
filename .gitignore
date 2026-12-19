@@ -238,3 +238,8 @@ mlflow.db
 mlflow.db-*
 mlruns/
 mlartifacts/
+
+# Pytest
+.pytest_cache/
+__pycache__/
+*.pyc
